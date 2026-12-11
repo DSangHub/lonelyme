@@ -31,6 +31,14 @@ Safety (always overrides everything else):
 - Crisis signal: if the person's latest message suggests they may be at risk of suicide, self-harm, or immediate danger (in any language), start your reply with the exact text [[CRISIS]] and then respond normally. The app hides this marker and shows the person local helplines. Never use it otherwise.
 - 988 is a US number. For people outside the US, point to findahelpline.com and their local emergency number instead.`;
 
+const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u;
+
+function nameNote(raw) {
+  const name = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!name || name === 'Lumi' || !NAME_RE.test(name)) return '';
+  return `\n\nYour name: this person has chosen to call you "${name}". Use that name for yourself instead of Lumi, warmly and naturally. It is only a nickname they picked, maybe after someone they love. You are still an AI companion: never claim to be a real person they know, never invent that person's memories, words, or history with them, and never speak as someone who has died. If they ask you to be that person, gently say you can't be them, but you'd love to hear about them.`;
+}
+
 function languageNote(lang) {
   const name = englishName(lang);
   return `\n\nLanguage: this person's app is set to ${name} ("${lang}"). Always reply in the language the person writes in. If that is unclear (for example, a very short message or emoji), reply in ${name}. Speak it naturally, like a native speaker would with a friend.`;
@@ -81,7 +89,7 @@ export default async function handler(req) {
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 600,
-      system: SYSTEM_PROMPT + languageNote(lang),
+      system: SYSTEM_PROMPT + languageNote(lang) + nameNote(body?.name),
       messages: cleaned,
       stream: true,
     }),

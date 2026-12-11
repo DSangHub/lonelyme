@@ -1,7 +1,7 @@
 // English source text for the whole site, split into groups that are translated separately
 // (smaller groups translate faster). Bump VERSION whenever you change any string so cached
 // translations are refreshed.
-export const VERSION = '2';
+export const VERSION = '3';
 
 export const STRINGS = {
   home: {
@@ -81,6 +81,13 @@ export const STRINGS = {
     'chat.placeholder': 'Say anything… Lumi is listening',
     'chat.send': 'Send',
     'chat.disclaimer': 'Lumi is an AI companion powered by Claude from Anthropic, not a person or a therapist. It can make mistakes.',
+    'chat.rename': 'Rename your companion',
+    'chat.renameTitle': 'What would you like to call your companion?',
+    'chat.renameHint': 'Pick any name you like, even someone special to you. Your companion will still be an AI, not that person.',
+    'chat.renameError': 'Please use letters only (up to 30).',
+    'chat.renameReset': 'Go back to Lumi',
+    'chat.cancel': 'Cancel',
+    'chat.save': 'Save',
     'chat.error': "Sorry, I couldn't connect just now. Please try sending that again in a moment.",
   },
 };

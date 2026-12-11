@@ -24,13 +24,15 @@
     <!-- Header -->
     <header class="bg-white shadow-sm z-10">
         <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
-            <a href="index.html" class="flex items-center gap-3 min-w-0" data-i18n-aria-label="chat.back" aria-label="Back to LonelyMe home">
-                <div class="w-9 h-9 shrink-0 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl">L</div>
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="w-9 h-9 shrink-0 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl" data-i18n-aria-label="chat.back" aria-label="Back to LonelyMe home">L</a>
                 <div class="min-w-0">
-                    <div class="font-semibold text-blue-600 leading-tight">Lumi</div>
+                    <button id="rename-btn" class="flex items-center gap-1.5 font-semibold text-blue-600 leading-tight hover:underline max-w-full" data-i18n-title="chat.rename" title="Rename your companion">
+                        <span id="companion-name" class="truncate">Lumi</span> <i class="fas fa-pen text-[10px] opacity-60"></i>
+                    </button>
                     <div class="text-xs text-gray-500 leading-tight truncate" data-i18n="chat.subtitle">Your LonelyMe companion · AI</div>
                 </div>
-            </a>
+            </div>
             <div class="flex items-center gap-1 shrink-0">
                 <label class="flex items-center gap-1 text-sm text-gray-600 border border-gray-200 rounded-xl px-2 py-1.5">
                     <i class="fas fa-globe"></i>
@@ -61,6 +63,24 @@
             </div>
             <button id="crisis-close" class="text-red-400 hover:text-red-700 self-start" data-i18n-aria-label="crisis.dismiss" aria-label="Dismiss"><i class="fas fa-xmark"></i></button>
         </div>
+    </div>
+
+    <!-- Rename dialog -->
+    <div id="rename" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="rename-title">
+        <form id="rename-form" class="bg-white rounded-3xl shadow-xl w-full max-w-sm p-6 space-y-4">
+            <h2 id="rename-title" class="text-lg font-semibold" data-i18n="chat.renameTitle">What would you like to call your companion?</h2>
+            <p class="text-sm text-gray-500" data-i18n="chat.renameHint">Pick any name you like, even someone special to you. Your companion will still be an AI, not that person.</p>
+            <input id="rename-input" maxlength="30" dir="auto" autocomplete="off"
+                   class="w-full px-4 py-3 border border-gray-300 rounded-2xl focus:outline-none focus:border-blue-500">
+            <p id="rename-error" class="hidden text-sm text-red-600" data-i18n="chat.renameError">Please use letters only (up to 30).</p>
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" id="rename-reset" class="text-sm text-gray-500 hover:underline" data-i18n="chat.renameReset">Go back to Lumi</button>
+                <div class="flex gap-2">
+                    <button type="button" id="rename-cancel" class="px-4 py-2 rounded-2xl text-gray-600 hover:bg-gray-100" data-i18n="chat.cancel">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-2xl bg-blue-600 text-white font-medium hover:bg-blue-700" data-i18n="chat.save">Save</button>
+                </div>
+            </div>
+        </form>
     </div>
 
     <!-- Messages -->
@@ -105,6 +125,44 @@ const $ = (id) => document.getElementById(id);
 const messagesEl = $('messages'), input = $('input'), sendBtn = $('send'), scroller = $('scroller');
 let history = [];
 let busy = false;
+
+// ---- Companion name (saved in this browser only) ----
+const DEFAULT_NAME = 'Lumi';
+const NAME_KEY = 'lonelyme-companion-name';
+const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,29}$/u;
+function cleanName(n) {
+    n = String(n || '').replace(/\s+/g, ' ').trim();
+    return NAME_RE.test(n) ? n : null;
+}
+let companionName = DEFAULT_NAME;
+try { companionName = cleanName(localStorage.getItem(NAME_KEY)) || DEFAULT_NAME; } catch {}
+const withName = (text) => companionName === DEFAULT_NAME ? text : String(text).replace(/Lumi/g, companionName);
+const tn = (key) => withName(t(key));
+function applyName() {
+    $('companion-name').textContent = companionName;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (t(el.dataset.i18n).includes('Lumi')) el.textContent = tn(el.dataset.i18n);
+    });
+    input.placeholder = tn('chat.placeholder');
+    document.title = tn('chat.metaTitle');
+}
+function openRename() {
+    $('rename-input').value = companionName;
+    $('rename-error').classList.add('hidden');
+    $('rename').classList.remove('hidden');
+    $('rename-input').focus();
+    $('rename-input').select();
+}
+function closeRename() { $('rename').classList.add('hidden'); input.focus(); }
+function setName(name) {
+    companionName = name;
+    try {
+        if (name === DEFAULT_NAME) localStorage.removeItem(NAME_KEY);
+        else localStorage.setItem(NAME_KEY, name);
+    } catch {}
+    applyName();
+    render();
+}
 
 // ---- Bot gate (Cloudflare Turnstile). Off until the server has its keys. ----
 let passPromise = null;
@@ -164,7 +222,7 @@ function bubble(role, text) {
     if (role !== 'user') {
         const av = document.createElement('div');
         av.className = 'w-8 h-8 shrink-0 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold';
-        av.textContent = 'L';
+        av.textContent = [...companionName][0].toLocaleUpperCase();
         row.appendChild(av);
     }
     const b = document.createElement('div');
@@ -182,7 +240,7 @@ function scrollDown() { scroller.scrollTop = scroller.scrollHeight; }
 function render() {
     if (busy) return;
     messagesEl.innerHTML = '';
-    bubble('assistant', t('chat.greeting'));
+    bubble('assistant', tn('chat.greeting'));
     history.forEach(m => bubble(m.role, m.content));
     $('welcome').classList.toggle('hidden', history.length > 0);
 }
@@ -217,11 +275,11 @@ async function send(text) {
         const { lang } = getState();
         // The greeting is shown in the UI; send it as context so Claude knows what it "said".
         const payload = [{ role: 'user', content: '(The user opened the chat.)' },
-                         { role: 'assistant', content: t('chat.greeting') }, ...history];
+                         { role: 'assistant', content: tn('chat.greeting') }, ...history];
         const post = () => fetch('/api/chat', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ messages: payload, lang }),
+            body: JSON.stringify({ messages: payload, lang, name: companionName }),
         });
         await ensurePass();
         let res = await post();
@@ -271,16 +329,29 @@ function autosize() { input.style.height = 'auto'; input.style.height = Math.min
 input.addEventListener('input', autosize);
 document.querySelectorAll('.starter').forEach(b => b.addEventListener('click', () => send(b.textContent)));
 $('help-btn').addEventListener('click', showCrisis);
+$('rename-btn').addEventListener('click', openRename);
+$('rename-cancel').addEventListener('click', closeRename);
+$('rename').addEventListener('click', (e) => { if (e.target.id === 'rename') closeRename(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('rename').classList.contains('hidden')) closeRename(); });
+$('rename-reset').addEventListener('click', () => { setName(DEFAULT_NAME); closeRename(); });
+$('rename-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = cleanName($('rename-input').value);
+    if (!name) { $('rename-error').classList.remove('hidden'); return; }
+    setName(name);
+    closeRename();
+});
 $('crisis-close').addEventListener('click', () => $('crisis').classList.add('hidden'));
 $('clear-btn').addEventListener('click', () => {
     if (busy) return;
     history = []; save(); render(); input.focus();
 });
-document.addEventListener('i18n:change', render);
+document.addEventListener('i18n:change', () => { applyName(); render(); });
 
 load();
+applyName();
 render();
-initI18n({ groups: ['chat'] }).then(() => { input.focus(); ensurePass(); });
+initI18n({ groups: ['chat'] }).then(() => { applyName(); render(); input.focus(); ensurePass(); });
 </script>
 </body>
 </html>
