@@ -1,31 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="i18n-loading" data-i18n-title="meta.title">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LonelyMe - Safe Global Friends & Chats</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; }
+        .i18n-loading body { opacity: 0; }
+        body { transition: opacity .15s; font-family: system-ui, -apple-system, sans-serif; }
         .hero-bg { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
     </style>
+    <script>setTimeout(function () { document.documentElement.classList.remove('i18n-loading'); }, 2500);</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body class="bg-gray-50 text-gray-900">
     <!-- Navbar -->
     <nav class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-3">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl">L</div>
-                <span class="text-2xl font-semibold text-blue-600">LonelyMe</span>
+                <span class="text-2xl font-semibold text-blue-600 hidden sm:inline">LonelyMe</span>
             </div>
-            <div class="hidden md:flex space-x-8 text-sm font-medium">
-                <a href="#features" class="hover:text-blue-600">Features</a>
-                <a href="#how" class="hover:text-blue-600">How it Works</a>
-                <a href="#pricing" class="hover:text-blue-600">Pricing</a>
-                <a href="#safety" class="hover:text-blue-600">Safety</a>
+            <div class="hidden lg:flex gap-8 text-sm font-medium">
+                <a href="#features" class="hover:text-blue-600" data-i18n="nav.features">Features</a>
+                <a href="#how" class="hover:text-blue-600" data-i18n="nav.how">How it Works</a>
+                <a href="#pricing" class="hover:text-blue-600" data-i18n="nav.pricing">Pricing</a>
+                <a href="#safety" class="hover:text-blue-600" data-i18n="nav.safety">Safety</a>
             </div>
-            <a href="#waitlist" class="bg-blue-600 text-white px-6 py-2.5 rounded-2xl font-medium hover:bg-blue-700 transition">Join Waitlist</a>
+            <div class="flex items-center gap-3">
+                <label class="flex items-center gap-1.5 text-sm text-gray-600 border border-gray-200 rounded-2xl px-2.5 py-2">
+                    <i class="fas fa-globe"></i>
+                    <select data-lang-picker data-i18n-aria-label="nav.language" aria-label="Language"
+                            class="bg-transparent focus:outline-none max-w-[6.5rem] sm:max-w-[10rem]"></select>
+                </label>
+                <a href="chat.html" class="border border-blue-600 text-blue-600 px-4 sm:px-5 py-2.5 rounded-2xl font-medium hover:bg-blue-50 transition whitespace-nowrap">
+                    <i class="fas fa-comment-dots"></i> <span data-i18n="nav.talk">Talk Now</span>
+                </a>
+                <a href="#waitlist" class="hidden md:inline-block bg-blue-600 text-white px-6 py-2.5 rounded-2xl font-medium hover:bg-blue-700 transition whitespace-nowrap" data-i18n="nav.waitlist">Join Waitlist</a>
+            </div>
         </div>
     </nav>
 
@@ -34,35 +46,33 @@
         <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
             <div>
                 <h1 class="text-5xl md:text-6xl font-bold leading-tight mb-6">
-                    End loneliness.<br>
-                    <span class="text-blue-200">Connect safely with the world.</span>
+                    <span data-i18n="hero.title1">End loneliness.</span><br>
+                    <span class="text-blue-200" data-i18n="hero.title2">Connect safely with the world.</span>
                 </h1>
-                <p class="text-xl md:text-2xl text-blue-100 mb-8">
-                    Real conversations with strangers from other countries. 
-                    Real-time language translation. AI-powered safety. 
-                    No dating pressure, no scams.
+                <p class="text-xl md:text-2xl text-blue-100 mb-8" data-i18n="hero.sub">
+                    Real conversations with strangers from other countries. Real-time language translation. AI-powered safety. No dating pressure, no scams.
                 </p>
                 <div class="flex flex-wrap gap-4">
-                    <a href="#waitlist" class="bg-white text-blue-700 px-8 py-4 rounded-3xl font-semibold text-lg hover:bg-blue-50 transition flex items-center gap-3">
-                        <i class="fas fa-arrow-right"></i> Join the Waitlist (Free)
+                    <a href="chat.html" class="bg-white text-blue-700 px-8 py-4 rounded-3xl font-semibold text-lg hover:bg-blue-50 transition flex items-center gap-3">
+                        <i class="fas fa-comment-dots"></i> <span data-i18n="hero.ctaTalk">Talk to Lumi Now (Free)</span>
                     </a>
-                    <a href="#features" class="border border-white/70 px-8 py-4 rounded-3xl font-medium text-lg hover:bg-white/10 transition">
-                        Learn More
+                    <a href="#waitlist" class="border border-white/70 px-8 py-4 rounded-3xl font-medium text-lg hover:bg-white/10 transition" data-i18n="hero.ctaWaitlist">
+                        Join the Waitlist
                     </a>
                 </div>
                 <div class="mt-10 flex items-center gap-8 text-sm">
-                    <div class="flex -space-x-4">
+                    <div class="flex -space-x-4 rtl:space-x-reverse">
                         <div class="w-8 h-8 bg-white rounded-full border-2 border-blue-600 flex items-center justify-center text-xs">🌍</div>
                         <div class="w-8 h-8 bg-white rounded-full border-2 border-blue-600 flex items-center justify-center text-xs">🗣️</div>
                     </div>
                     <div>
-                        <div class="font-medium">Thousands joining soon</div>
-                        <div class="text-blue-200">Safe • Translated • Meaningful</div>
+                        <div class="font-medium" data-i18n="hero.joining">Thousands joining soon</div>
+                        <div class="text-blue-200" data-i18n="hero.tagline">Safe • Translated • Meaningful</div>
                     </div>
                 </div>
             </div>
             <div class="hidden md:block">
-                <img src="https://picsum.photos/id/1015/600/520" alt="People connecting globally" class="rounded-3xl shadow-2xl">
+                <img src="https://picsum.photos/id/1015/600/520" alt="People connecting globally" data-i18n-alt="hero.imgAlt" class="rounded-3xl shadow-2xl">
             </div>
         </div>
     </section>
@@ -70,34 +80,34 @@
     <!-- Trust Bar -->
     <div class="bg-white py-6 border-b">
         <div class="max-w-6xl mx-auto px-6 flex flex-wrap justify-center items-center gap-x-12 gap-y-6 text-sm opacity-75">
-            <div class="flex items-center gap-2"><i class="fas fa-shield-alt"></i> AI Moderation</div>
-            <div class="flex items-center gap-2"><i class="fas fa-globe"></i> Global Connections</div>
-            <div class="flex items-center gap-2"><i class="fas fa-language"></i> Instant Translation</div>
-            <div class="flex items-center gap-2"><i class="fas fa-lock"></i> Privacy First</div>
+            <div class="flex items-center gap-2"><i class="fas fa-shield-alt"></i> <span data-i18n="trust.moderation">AI Moderation</span></div>
+            <div class="flex items-center gap-2"><i class="fas fa-globe"></i> <span data-i18n="trust.global">Global Connections</span></div>
+            <div class="flex items-center gap-2"><i class="fas fa-language"></i> <span data-i18n="trust.translation">Instant Translation</span></div>
+            <div class="flex items-center gap-2"><i class="fas fa-lock"></i> <span data-i18n="trust.privacy">Privacy First</span></div>
         </div>
     </div>
 
     <!-- Features -->
     <section id="features" class="py-20 bg-white">
         <div class="max-w-6xl mx-auto px-6">
-            <h2 class="text-4xl font-bold text-center mb-4">Built for Real Connections</h2>
-            <p class="text-center text-gray-600 mb-16 max-w-md mx-auto">Safe, translated video & text chats designed to reduce loneliness — not add drama.</p>
-            
+            <h2 class="text-4xl font-bold text-center mb-4" data-i18n="features.title">Built for Real Connections</h2>
+            <p class="text-center text-gray-600 mb-16 max-w-md mx-auto" data-i18n="features.sub">Safe, translated video & text chats designed to reduce loneliness — not add drama.</p>
+
             <div class="grid md:grid-cols-3 gap-8">
                 <div class="bg-gray-50 p-8 rounded-3xl">
                     <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-6">🌍</div>
-                    <h3 class="text-2xl font-semibold mb-3">International Friends</h3>
-                    <p class="text-gray-600">Match with people from different countries and cultures. Start with text, move to voice or video when ready.</p>
+                    <h3 class="text-2xl font-semibold mb-3" data-i18n="features.f1.title">International Friends</h3>
+                    <p class="text-gray-600" data-i18n="features.f1.body">Match with people from different countries and cultures. Start with text, move to voice or video when ready.</p>
                 </div>
                 <div class="bg-gray-50 p-8 rounded-3xl">
                     <div class="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-3xl mb-6">🌐</div>
-                    <h3 class="text-2xl font-semibold mb-3">Language No Barrier</h3>
-                    <p class="text-gray-600">Real-time AI translation for messages, voice, and live subtitles on video. Speak naturally — understand instantly.</p>
+                    <h3 class="text-2xl font-semibold mb-3" data-i18n="features.f2.title">Language No Barrier</h3>
+                    <p class="text-gray-600" data-i18n="features.f2.body">Real-time AI translation for messages, voice, and live subtitles on video. Speak naturally — understand instantly.</p>
                 </div>
                 <div class="bg-gray-50 p-8 rounded-3xl">
                     <div class="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-3xl mb-6">🛡️</div>
-                    <h3 class="text-2xl font-semibold mb-3">AI Safety First</h3>
-                    <p class="text-gray-600">Proactive moderation flags scams or pressure. Verified profiles. Platonic focus only.</p>
+                    <h3 class="text-2xl font-semibold mb-3" data-i18n="features.f3.title">AI Safety First</h3>
+                    <p class="text-gray-600" data-i18n="features.f3.body">Proactive moderation flags scams or pressure. Verified profiles. Platonic focus only.</p>
                 </div>
             </div>
         </div>
@@ -106,27 +116,27 @@
     <!-- How it Works -->
     <section id="how" class="py-20 bg-gray-50">
         <div class="max-w-6xl mx-auto px-6">
-            <h2 class="text-4xl font-bold text-center mb-16">Simple. Safe. Start in minutes.</h2>
+            <h2 class="text-4xl font-bold text-center mb-16" data-i18n="how.title">Simple. Safe. Start in minutes.</h2>
             <div class="grid md:grid-cols-4 gap-8">
                 <div class="text-center">
                     <div class="mx-auto w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-3xl font-bold mb-6">1</div>
-                    <h4 class="font-semibold mb-2">Sign Up</h4>
-                    <p class="text-gray-600">Quick profile with interests and languages.</p>
+                    <h4 class="font-semibold mb-2" data-i18n="how.s1.title">Sign Up</h4>
+                    <p class="text-gray-600" data-i18n="how.s1.body">Quick profile with interests and languages.</p>
                 </div>
                 <div class="text-center">
                     <div class="mx-auto w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-3xl font-bold mb-6">2</div>
-                    <h4 class="font-semibold mb-2">Get Matched</h4>
-                    <p class="text-gray-600">AI suggests compatible global friends.</p>
+                    <h4 class="font-semibold mb-2" data-i18n="how.s2.title">Get Matched</h4>
+                    <p class="text-gray-600" data-i18n="how.s2.body">AI suggests compatible global friends.</p>
                 </div>
                 <div class="text-center">
                     <div class="mx-auto w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-3xl font-bold mb-6">3</div>
-                    <h4 class="font-semibold mb-2">Chat Freely</h4>
-                    <p class="text-gray-600">Text, voice, or video with translation.</p>
+                    <h4 class="font-semibold mb-2" data-i18n="how.s3.title">Chat Freely</h4>
+                    <p class="text-gray-600" data-i18n="how.s3.body">Text, voice, or video with translation.</p>
                 </div>
                 <div class="text-center">
                     <div class="mx-auto w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-3xl font-bold mb-6">4</div>
-                    <h4 class="font-semibold mb-2">Stay Safe</h4>
-                    <p class="text-gray-600">AI watches out. Report anytime.</p>
+                    <h4 class="font-semibold mb-2" data-i18n="how.s4.title">Stay Safe</h4>
+                    <p class="text-gray-600" data-i18n="how.s4.body">AI watches out. Report anytime.</p>
                 </div>
             </div>
         </div>
@@ -135,33 +145,33 @@
     <!-- Pricing Teaser -->
     <section id="pricing" class="py-20 bg-white">
         <div class="max-w-4xl mx-auto px-6 text-center">
-            <h2 class="text-4xl font-bold mb-6">Affordable & Flexible</h2>
-            <p class="text-xl text-gray-600 mb-12">No long commitments. Start small.</p>
-            
+            <h2 class="text-4xl font-bold mb-6" data-i18n="pricing.title">Affordable & Flexible</h2>
+            <p class="text-xl text-gray-600 mb-12" data-i18n="pricing.sub">No long commitments. Start small.</p>
+
             <div class="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
                 <div class="border border-gray-200 rounded-3xl p-10">
-                    <div class="text-sm uppercase tracking-widest text-gray-500 mb-2">Starter</div>
+                    <div class="text-sm uppercase tracking-widest text-gray-500 mb-2" data-i18n="pricing.p1.label">Starter</div>
                     <div class="text-5xl font-bold mb-2">$5–10</div>
-                    <div class="text-gray-600 mb-8">Token packs to try video chats & boosts</div>
-                    <ul class="text-left space-y-3 mb-10">
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> Initial video minutes</li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> Priority matching</li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> Full translation access</li>
+                    <div class="text-gray-600 mb-8" data-i18n="pricing.p1.desc">Token packs to try video chats & boosts</div>
+                    <ul class="text-start space-y-3 mb-10">
+                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p1.i1">Initial video minutes</span></li>
+                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p1.i2">Priority matching</span></li>
+                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p1.i3">Full translation access</span></li>
                     </ul>
-                    <a href="#waitlist" class="block w-full py-4 bg-gray-900 text-white rounded-2xl font-medium">Get Starter Tokens</a>
+                    <a href="#waitlist" class="block w-full py-4 bg-gray-900 text-white rounded-2xl font-medium" data-i18n="pricing.p1.cta">Get Starter Tokens</a>
                 </div>
-                
+
                 <div class="border-2 border-blue-600 rounded-3xl p-10 relative">
-                    <div class="absolute -top-3 right-6 bg-blue-600 text-white text-xs px-4 py-1 rounded-full">Popular</div>
-                    <div class="text-sm uppercase tracking-widest text-blue-600 mb-2">Pay as You Go + Sub</div>
-                    <div class="text-5xl font-bold mb-2">Flexible</div>
-                    <div class="text-gray-600 mb-8">Tokens or low monthly for heavy users</div>
-                    <ul class="text-left space-y-3 mb-10">
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> No yearly lock-in</li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> Unlimited text</li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> Discounted video</li>
+                    <div class="absolute -top-3 end-6 bg-blue-600 text-white text-xs px-4 py-1 rounded-full" data-i18n="pricing.p2.badge">Popular</div>
+                    <div class="text-sm uppercase tracking-widest text-blue-600 mb-2" data-i18n="pricing.p2.label">Pay as You Go + Sub</div>
+                    <div class="text-5xl font-bold mb-2" data-i18n="pricing.p2.price">Flexible</div>
+                    <div class="text-gray-600 mb-8" data-i18n="pricing.p2.desc">Tokens or low monthly for heavy users</div>
+                    <ul class="text-start space-y-3 mb-10">
+                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p2.i1">No yearly lock-in</span></li>
+                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p2.i2">Unlimited text</span></li>
+                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p2.i3">Discounted video</span></li>
                     </ul>
-                    <a href="#waitlist" class="block w-full py-4 bg-blue-600 text-white rounded-2xl font-medium">Join & Choose Later</a>
+                    <a href="#waitlist" class="block w-full py-4 bg-blue-600 text-white rounded-2xl font-medium" data-i18n="pricing.p2.cta">Join & Choose Later</a>
                 </div>
             </div>
         </div>
@@ -172,34 +182,34 @@
         <div class="max-w-6xl mx-auto px-6">
             <div class="grid md:grid-cols-2 gap-16 items-center">
                 <div>
-                    <h2 class="text-4xl font-bold mb-8">Your Safety is Our Priority</h2>
+                    <h2 class="text-4xl font-bold mb-8" data-i18n="safety.title">Your Safety is Our Priority</h2>
                     <div class="space-y-8">
                         <div class="flex gap-6">
                             <i class="fas fa-robot text-4xl text-blue-400 flex-shrink-0"></i>
                             <div>
-                                <div class="font-semibold mb-1">AI Moderation</div>
-                                <div class="text-gray-400">Real-time detection of scams, pressure, or inappropriate behavior.</div>
+                                <div class="font-semibold mb-1" data-i18n="safety.mod.title">AI Moderation</div>
+                                <div class="text-gray-400" data-i18n="safety.mod.body">Real-time detection of scams, pressure, or inappropriate behavior.</div>
                             </div>
                         </div>
                         <div class="flex gap-6">
                             <i class="fas fa-user-shield text-4xl text-blue-400 flex-shrink-0"></i>
                             <div>
-                                <div class="font-semibold mb-1">Verified Profiles</div>
-                                <div class="text-gray-400">Video intros and optional checks.</div>
+                                <div class="font-semibold mb-1" data-i18n="safety.verified.title">Verified Profiles</div>
+                                <div class="text-gray-400" data-i18n="safety.verified.body">Video intros and optional checks.</div>
                             </div>
                         </div>
                         <div class="flex gap-6">
                             <i class="fas fa-heart text-4xl text-blue-400 flex-shrink-0"></i>
                             <div>
-                                <div class="font-semibold mb-1">Platonic Focus</div>
-                                <div class="text-gray-400">Built for friendship and exchange — romance/scams discouraged.</div>
+                                <div class="font-semibold mb-1" data-i18n="safety.platonic.title">Platonic Focus</div>
+                                <div class="text-gray-400" data-i18n="safety.platonic.body">Built for friendship and exchange — romance/scams discouraged.</div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="bg-gray-800 rounded-3xl p-10">
-                    <p class="italic text-lg">"Finally a place to talk to people worldwide without worrying about hidden agendas."</p>
-                    <p class="mt-6 text-sm opacity-75">— Early tester</p>
+                    <p class="italic text-lg" data-i18n="safety.quote">"Finally a place to talk to people worldwide without worrying about hidden agendas."</p>
+                    <p class="mt-6 text-sm opacity-75" data-i18n="safety.quoteBy">— Early tester</p>
                 </div>
             </div>
         </div>
@@ -208,18 +218,19 @@
     <!-- Waitlist -->
     <section id="waitlist" class="py-24 bg-white">
         <div class="max-w-2xl mx-auto px-6 text-center">
-            <h2 class="text-4xl font-bold mb-6">Be Among the First</h2>
-            <p class="text-xl text-gray-600 mb-10">Join the waitlist for early access, token credits, and updates on launch.</p>
-            
+            <h2 class="text-4xl font-bold mb-6" data-i18n="waitlist.title">Be Among the First</h2>
+            <p class="text-xl text-gray-600 mb-10" data-i18n="waitlist.sub">Join the waitlist for early access, token credits, and updates on launch.</p>
+
             <form id="waitlist-form" class="max-w-md mx-auto space-y-6">
-                <input type="email" id="email" placeholder="your@email.com" required
+                <input type="email" id="email" placeholder="your@email.com" data-i18n-placeholder="waitlist.placeholder" required dir="ltr"
                        class="w-full px-6 py-5 border border-gray-300 rounded-3xl focus:outline-none focus:border-blue-500 text-lg">
-                <button type="submit"
+                <button type="submit" data-i18n="waitlist.button"
                         class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-5 rounded-3xl font-semibold text-lg hover:brightness-105 transition">
                     Join Waitlist — Get Early Tokens
                 </button>
             </form>
-            <p class="text-xs text-gray-500 mt-8">We respect your inbox. No spam.</p>
+            <p id="waitlist-thanks" class="hidden mt-6 text-green-700 font-medium" role="status" data-i18n="waitlist.thanks">Thank you! You've been added to the LonelyMe waitlist. Early access coming soon.</p>
+            <p class="text-xs text-gray-500 mt-8" data-i18n="waitlist.note">We respect your inbox. No spam.</p>
         </div>
     </section>
 
@@ -230,21 +241,23 @@
                 <div class="w-8 h-8 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold">L</div>
                 <span class="text-2xl font-semibold text-white">LonelyMe</span>
             </div>
-            <p class="text-sm">Making meaningful global connections safer and easier.<br>© 2026 LonelyMe. All rights reserved.</p>
+            <p class="text-sm"><span data-i18n="footer.tagline">Making meaningful global connections safer and easier.</span><br><span data-i18n="footer.rights">© 2026 LonelyMe. All rights reserved.</span></p>
             <div class="mt-8 text-xs flex justify-center gap-6">
-                <a href="#" class="hover:text-white">Privacy</a>
-                <a href="#" class="hover:text-white">Safety Guidelines</a>
-                <a href="#" class="hover:text-white">Terms</a>
+                <a href="#" class="hover:text-white" data-i18n="footer.privacy">Privacy</a>
+                <a href="#" class="hover:text-white" data-i18n="footer.guidelines">Safety Guidelines</a>
+                <a href="#" class="hover:text-white" data-i18n="footer.terms">Terms</a>
             </div>
         </div>
     </footer>
 
-    <script>
-        document.getElementById('waitlist-form').addEventListener('submit', function(e) {
+    <script type="module">
+        import { initI18n } from './i18n/i18n.js';
+        initI18n({ groups: ['home', 'home2'] });
+
+        document.getElementById('waitlist-form').addEventListener('submit', function (e) {
             e.preventDefault();
-            const email = document.getElementById('email').value;
-            if (email) {
-                alert('Thank you! You\'ve been added to the LonelyMe waitlist. Early access coming soon.');
+            if (document.getElementById('email').value) {
+                document.getElementById('waitlist-thanks').classList.remove('hidden');
                 this.reset();
             }
         });

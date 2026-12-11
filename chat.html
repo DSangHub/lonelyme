@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" class="i18n-loading" data-i18n-title="chat.metaTitle">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Talk with Lumi - LonelyMe</title>
+    <style>
+        .i18n-loading body { opacity: 0; }
+        body { transition: opacity .15s; font-family: system-ui, -apple-system, sans-serif; }
+        html, body { height: 100%; }
+        .bubble { white-space: pre-wrap; word-wrap: break-word; }
+        .typing span { display:inline-block; width:7px; height:7px; margin:0 2px; border-radius:9999px; background:#93c5fd; animation: blink 1.2s infinite both; }
+        .typing span:nth-child(2) { animation-delay: .2s; }
+        .typing span:nth-child(3) { animation-delay: .4s; }
+        @keyframes blink { 0%,80%,100% { opacity:.3; transform: translateY(0);} 40% { opacity:1; transform: translateY(-3px);} }
+        [dir="rtl"] .fa-paper-plane { transform: scaleX(-1); }
+    </style>
+    <script>setTimeout(function () { document.documentElement.classList.remove('i18n-loading'); }, 2500);</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col h-full">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm z-10">
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+            <a href="index.html" class="flex items-center gap-3 min-w-0" data-i18n-aria-label="chat.back" aria-label="Back to LonelyMe home">
+                <div class="w-9 h-9 shrink-0 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-bold text-xl">L</div>
+                <div class="min-w-0">
+                    <div class="font-semibold text-blue-600 leading-tight">Lumi</div>
+                    <div class="text-xs text-gray-500 leading-tight truncate" data-i18n="chat.subtitle">Your LonelyMe companion · AI</div>
+                </div>
+            </a>
+            <div class="flex items-center gap-1 shrink-0">
+                <label class="flex items-center gap-1 text-sm text-gray-600 border border-gray-200 rounded-xl px-2 py-1.5">
+                    <i class="fas fa-globe"></i>
+                    <select data-lang-picker data-i18n-aria-label="chat.language" aria-label="Language"
+                            class="bg-transparent focus:outline-none max-w-[5.5rem] sm:max-w-[9rem]"></select>
+                </label>
+                <button id="help-btn" class="text-sm px-2 sm:px-3 py-2 rounded-xl text-red-600 hover:bg-red-50 font-medium" data-i18n-title="chat.help" title="Need help now?">
+                    <i class="fas fa-life-ring"></i> <span class="hidden sm:inline" data-i18n="chat.help">Need help now?</span>
+                </button>
+                <button id="clear-btn" class="text-sm px-2 sm:px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-100" data-i18n-title="chat.newChat" data-i18n-aria-label="chat.newChat" title="Start a new conversation">
+                    <i class="fas fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Crisis banner -->
+    <div id="crisis" class="hidden bg-red-50 border-b border-red-200" role="alert">
+        <div class="max-w-3xl mx-auto px-4 py-3 text-sm text-red-800 flex gap-3">
+            <i class="fas fa-heart mt-0.5"></i>
+            <div class="flex-1 space-y-1">
+                <strong class="block" data-i18n="crisis.title">You don't have to go through this alone.</strong>
+                <span data-i18n="crisis.body">If you're thinking about suicide or hurting yourself, please reach out to a person now.</span>
+                <span id="crisis-us" class="hidden"><a class="underline font-semibold" href="tel:988" data-i18n="crisis.us">In the US, call or text 988.</a></span>
+                <span class="block"><span data-i18n="crisis.intl">Find a free, confidential helpline in your country:</span>
+                    <a class="underline font-semibold" href="https://findahelpline.com" target="_blank" rel="noopener" dir="ltr">findahelpline.com</a></span>
+                <span class="block" data-i18n="crisis.emergency">If you're in immediate danger, call your local emergency number.</span>
+            </div>
+            <button id="crisis-close" class="text-red-400 hover:text-red-700 self-start" data-i18n-aria-label="crisis.dismiss" aria-label="Dismiss"><i class="fas fa-xmark"></i></button>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <main id="scroller" class="flex-1 overflow-y-auto">
+        <div id="messages" class="max-w-3xl mx-auto px-4 py-6 space-y-4"></div>
+
+        <!-- Conversation starters -->
+        <div id="welcome" class="max-w-3xl mx-auto px-4 pb-6">
+            <div class="flex flex-wrap gap-2 justify-center">
+                <button class="starter bg-white border border-gray-200 hover:border-blue-400 rounded-2xl px-4 py-2 text-sm" data-i18n="chat.starter1">I'm feeling kind of lonely today</button>
+                <button class="starter bg-white border border-gray-200 hover:border-blue-400 rounded-2xl px-4 py-2 text-sm" data-i18n="chat.starter2">Can we just chat about something fun?</button>
+                <button class="starter bg-white border border-gray-200 hover:border-blue-400 rounded-2xl px-4 py-2 text-sm" data-i18n="chat.starter3">I can't sleep</button>
+                <button class="starter bg-white border border-gray-200 hover:border-blue-400 rounded-2xl px-4 py-2 text-sm" data-i18n="chat.starter4">How do I make new friends?</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Composer -->
+    <footer class="bg-white border-t" style="padding-bottom: env(safe-area-inset-bottom);">
+        <form id="composer" class="max-w-3xl mx-auto px-4 py-3 flex items-end gap-2">
+            <textarea id="input" rows="1" maxlength="4000" dir="auto" placeholder="Say anything… Lumi is listening" data-i18n-placeholder="chat.placeholder"
+                class="flex-1 resize-none px-4 py-3 border border-gray-300 rounded-3xl focus:outline-none focus:border-blue-500 max-h-40"></textarea>
+            <button id="send" type="submit" class="w-12 h-12 shrink-0 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-full flex items-center justify-center" data-i18n-aria-label="chat.send" aria-label="Send">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </form>
+        <p class="text-[11px] text-gray-400 text-center pb-2 px-4" data-i18n="chat.disclaimer">
+            Lumi is an AI companion powered by Claude from Anthropic, not a person or a therapist. It can make mistakes.
+        </p>
+    </footer>
+
+<script type="module">
+import { initI18n, t, getState, countryReady } from './i18n/i18n.js';
+
+const STORAGE_KEY = 'lonelyme-chat-v1';
+const CRISIS_MARK = '[[CRISIS]]';
+// Quick English check; Lumi also flags risk in any language with CRISIS_MARK.
+const CRISIS_RE = /\b(suicid\w*|kill (myself|me)|end (it all|my life)|want to die|wanna die|don'?t want to (live|be here)|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|no reason to live|better off dead)\b/i;
+
+const $ = (id) => document.getElementById(id);
+const messagesEl = $('messages'), input = $('input'), sendBtn = $('send'), scroller = $('scroller');
+let history = [];
+let busy = false;
+
+function load() {
+    try { history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { history = []; }
+    if (!Array.isArray(history)) history = [];
+}
+function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-60))); } catch {}
+}
+
+function bubble(role, text) {
+    const row = document.createElement('div');
+    row.className = 'flex ' + (role === 'user' ? 'justify-end' : 'justify-start gap-2');
+    if (role !== 'user') {
+        const av = document.createElement('div');
+        av.className = 'w-8 h-8 shrink-0 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold';
+        av.textContent = 'L';
+        row.appendChild(av);
+    }
+    const b = document.createElement('div');
+    b.dir = 'auto';
+    b.className = 'bubble max-w-[80%] px-4 py-3 rounded-3xl ' +
+        (role === 'user' ? 'bg-blue-600 text-white rounded-ee-lg' : 'bg-white shadow-sm rounded-es-lg');
+    b.textContent = text;
+    row.appendChild(b);
+    messagesEl.appendChild(row);
+    scrollDown();
+    return b;
+}
+function scrollDown() { scroller.scrollTop = scroller.scrollHeight; }
+
+function render() {
+    if (busy) return;
+    messagesEl.innerHTML = '';
+    bubble('assistant', t('chat.greeting'));
+    history.forEach(m => bubble(m.role, m.content));
+    $('welcome').classList.toggle('hidden', history.length > 0);
+}
+
+async function showCrisis() {
+    $('crisis').classList.remove('hidden');
+    const country = await countryReady;
+    $('crisis-us').classList.toggle('hidden', !(country === 'US' || !country));
+}
+
+async function send(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    busy = true; sendBtn.disabled = true;
+    $('welcome').classList.add('hidden');
+    if (CRISIS_RE.test(text)) showCrisis();
+
+    history.push({ role: 'user', content: text });
+    save();
+    bubble('user', text);
+
+    const out = bubble('assistant', '');
+    out.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+
+    let raw = '';
+    const visible = () => {
+        if (raw.startsWith(CRISIS_MARK)) return raw.slice(CRISIS_MARK.length).replace(/^\s+/, '');
+        if (CRISIS_MARK.startsWith(raw)) return ''; // marker may still be arriving
+        return raw;
+    };
+    try {
+        const { lang } = getState();
+        // The greeting is shown in the UI; send it as context so Claude knows what it "said".
+        const payload = [{ role: 'user', content: '(The user opened the chat.)' },
+                         { role: 'assistant', content: t('chat.greeting') }, ...history];
+        const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ messages: payload, lang }),
+        });
+        if (!res.ok || !res.body) throw new Error(await res.text());
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let flagged = false;
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            raw += dec.decode(value, { stream: true });
+            if (!flagged && raw.startsWith(CRISIS_MARK)) { flagged = true; showCrisis(); }
+            const v = visible();
+            if (v) out.textContent = v;
+            scrollDown();
+        }
+        const reply = visible().trim();
+        if (!reply) throw new Error('Empty reply');
+        out.textContent = reply;
+        history.push({ role: 'assistant', content: reply });
+        save();
+    } catch (err) {
+        console.error(err);
+        out.textContent = t('chat.error');
+        out.classList.add('text-gray-500');
+        history.pop(); // drop the unanswered message so it can be resent
+        save();
+        input.value = text;
+    } finally {
+        busy = false; sendBtn.disabled = false; input.focus();
+    }
+}
+
+// Events
+$('composer').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value; input.value = ''; autosize(); send(v);
+});
+input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); }
+});
+function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; }
+input.addEventListener('input', autosize);
+document.querySelectorAll('.starter').forEach(b => b.addEventListener('click', () => send(b.textContent)));
+$('help-btn').addEventListener('click', showCrisis);
+$('crisis-close').addEventListener('click', () => $('crisis').classList.add('hidden'));
+$('clear-btn').addEventListener('click', () => {
+    if (busy) return;
+    history = []; save(); render(); input.focus();
+});
+document.addEventListener('i18n:change', render);
+
+load();
+render();
+initI18n({ groups: ['chat'] }).then(() => input.focus());
+</script>
+</body>
+</html>
