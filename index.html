@@ -24,7 +24,6 @@
             <div class="hidden lg:flex gap-8 text-sm font-medium">
                 <a href="#features" class="hover:text-blue-600" data-i18n="nav.features">Features</a>
                 <a href="#how" class="hover:text-blue-600" data-i18n="nav.how">How it Works</a>
-                <a href="#pricing" class="hover:text-blue-600" data-i18n="nav.pricing">Pricing</a>
                 <a href="#safety" class="hover:text-blue-600" data-i18n="nav.safety">Safety</a>
             </div>
             <div class="flex items-center gap-3">
@@ -36,7 +35,6 @@
                 <a href="chat.html" class="border border-blue-600 text-blue-600 px-4 sm:px-5 py-2.5 rounded-2xl font-medium hover:bg-blue-50 transition whitespace-nowrap">
                     <i class="fas fa-comment-dots"></i> <span data-i18n="nav.talk">Talk Now</span>
                 </a>
-                <a href="#waitlist" class="hidden md:inline-block bg-blue-600 text-white px-6 py-2.5 rounded-2xl font-medium hover:bg-blue-700 transition whitespace-nowrap" data-i18n="nav.waitlist">Join Waitlist</a>
             </div>
         </div>
     </nav>
@@ -55,9 +53,6 @@
                 <div class="flex flex-wrap gap-4">
                     <a href="chat.html" class="bg-white text-blue-700 px-8 py-4 rounded-3xl font-semibold text-lg hover:bg-blue-50 transition flex items-center gap-3">
                         <i class="fas fa-comment-dots"></i> <span data-i18n="hero.ctaTalk">Talk to Lumi Now (Free)</span>
-                    </a>
-                    <a href="#waitlist" class="border border-white/70 px-8 py-4 rounded-3xl font-medium text-lg hover:bg-white/10 transition" data-i18n="hero.ctaWaitlist">
-                        Join the Waitlist
                     </a>
                 </div>
                 <div class="mt-10 flex items-center gap-8 text-sm">
@@ -142,38 +137,17 @@
         </div>
     </section>
 
-    <!-- Pricing Teaser -->
-    <section id="pricing" class="py-20 bg-white">
-        <div class="max-w-4xl mx-auto px-6 text-center">
-            <h2 class="text-4xl font-bold mb-6" data-i18n="pricing.title">Affordable & Flexible</h2>
-            <p class="text-xl text-gray-600 mb-12" data-i18n="pricing.sub">No long commitments. Start small.</p>
-
-            <div class="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
-                <div class="border border-gray-200 rounded-3xl p-10">
-                    <div class="text-sm uppercase tracking-widest text-gray-500 mb-2" data-i18n="pricing.p1.label">Starter</div>
-                    <div class="text-5xl font-bold mb-2">$5–10</div>
-                    <div class="text-gray-600 mb-8" data-i18n="pricing.p1.desc">Token packs to try video chats & boosts</div>
-                    <ul class="text-start space-y-3 mb-10">
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p1.i1">Initial video minutes</span></li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p1.i2">Priority matching</span></li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p1.i3">Full translation access</span></li>
-                    </ul>
-                    <a href="#waitlist" class="block w-full py-4 bg-gray-900 text-white rounded-2xl font-medium" data-i18n="pricing.p1.cta">Get Starter Tokens</a>
-                </div>
-
-                <div class="border-2 border-blue-600 rounded-3xl p-10 relative">
-                    <div class="absolute -top-3 end-6 bg-blue-600 text-white text-xs px-4 py-1 rounded-full" data-i18n="pricing.p2.badge">Popular</div>
-                    <div class="text-sm uppercase tracking-widest text-blue-600 mb-2" data-i18n="pricing.p2.label">Pay as You Go + Sub</div>
-                    <div class="text-5xl font-bold mb-2" data-i18n="pricing.p2.price">Flexible</div>
-                    <div class="text-gray-600 mb-8" data-i18n="pricing.p2.desc">Tokens or low monthly for heavy users</div>
-                    <ul class="text-start space-y-3 mb-10">
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p2.i1">No yearly lock-in</span></li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p2.i2">Unlimited text</span></li>
-                        <li class="flex items-start gap-3"><i class="fas fa-check text-green-500 mt-1"></i> <span data-i18n="pricing.p2.i3">Discounted video</span></li>
-                    </ul>
-                    <a href="#waitlist" class="block w-full py-4 bg-blue-600 text-white rounded-2xl font-medium" data-i18n="pricing.p2.cta">Join & Choose Later</a>
-                </div>
+    <!-- Free to start -->
+    <section id="free" class="py-20 bg-white">
+        <div class="max-w-3xl mx-auto px-6 text-center">
+            <div class="inline-flex items-center gap-2 bg-green-50 text-green-700 text-sm font-medium px-4 py-1.5 rounded-full mb-6">
+                <i class="fas fa-gift"></i> <span data-i18n="free.badge">100% free</span>
             </div>
+            <h2 class="text-4xl font-bold mb-6" data-i18n="free.title">Free to start</h2>
+            <p class="text-xl text-gray-600 mb-10" data-i18n="free.sub">No sign-up. No credit card. Just open the chat and say hi.</p>
+            <a href="chat.html" class="inline-flex items-center gap-3 bg-blue-600 text-white px-8 py-4 rounded-3xl font-semibold text-lg hover:bg-blue-700 transition">
+                <i class="fas fa-comment-dots"></i> <span data-i18n="free.cta">Talk to Lumi Now</span>
+            </a>
         </div>
     </section>
 
@@ -215,24 +189,6 @@
         </div>
     </section>
 
-    <!-- Waitlist -->
-    <section id="waitlist" class="py-24 bg-white">
-        <div class="max-w-2xl mx-auto px-6 text-center">
-            <h2 class="text-4xl font-bold mb-6" data-i18n="waitlist.title">Be Among the First</h2>
-            <p class="text-xl text-gray-600 mb-10" data-i18n="waitlist.sub">Join the waitlist for early access, token credits, and updates on launch.</p>
-
-            <form id="waitlist-form" class="max-w-md mx-auto space-y-6">
-                <input type="email" id="email" placeholder="your@email.com" data-i18n-placeholder="waitlist.placeholder" required dir="ltr"
-                       class="w-full px-6 py-5 border border-gray-300 rounded-3xl focus:outline-none focus:border-blue-500 text-lg">
-                <button type="submit" data-i18n="waitlist.button"
-                        class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-5 rounded-3xl font-semibold text-lg hover:brightness-105 transition">
-                    Join Waitlist — Get Early Tokens
-                </button>
-            </form>
-            <p id="waitlist-thanks" class="hidden mt-6 text-green-700 font-medium" role="status" data-i18n="waitlist.thanks">Thank you! You've been added to the LonelyMe waitlist. Early access coming soon.</p>
-            <p class="text-xs text-gray-500 mt-8" data-i18n="waitlist.note">We respect your inbox. No spam.</p>
-        </div>
-    </section>
 
     <!-- Footer -->
     <footer class="bg-gray-900 text-gray-400 py-12">
@@ -253,14 +209,6 @@
     <script type="module">
         import { initI18n } from './i18n/i18n.js';
         initI18n({ groups: ['home', 'home2'] });
-
-        document.getElementById('waitlist-form').addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (document.getElementById('email').value) {
-                document.getElementById('waitlist-thanks').classList.remove('hidden');
-                this.reset();
-            }
-        });
     </script>
 </body>
 </html>
