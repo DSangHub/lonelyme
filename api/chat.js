@@ -3,6 +3,7 @@
 // Requires the ANTHROPIC_API_KEY environment variable (set it in Vercel → Settings → Environment Variables).
 
 import { SUPPORTED, englishName } from '../i18n/locales.js';
+import { hasValidPass } from '../lib/gate.js';
 
 export const config = { runtime: 'edge' };
 
@@ -38,6 +39,9 @@ function languageNote(lang) {
 export default async function handler(req) {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405 });
+  }
+  if (!(await hasValidPass(req))) {
+    return new Response('verify', { status: 401 });
   }
   if (!process.env.ANTHROPIC_API_KEY) {
     return new Response('Server is missing ANTHROPIC_API_KEY.', { status: 500 });

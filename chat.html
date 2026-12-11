@@ -80,6 +80,7 @@
 
     <!-- Composer -->
     <footer class="bg-white border-t" style="padding-bottom: env(safe-area-inset-bottom);">
+        <div id="gate" class="flex justify-center empty:hidden pt-3"></div>
         <form id="composer" class="max-w-3xl mx-auto px-4 py-3 flex items-end gap-2">
             <textarea id="input" rows="1" maxlength="4000" dir="auto" placeholder="Say anything… Lumi is listening" data-i18n-placeholder="chat.placeholder"
                 class="flex-1 resize-none px-4 py-3 border border-gray-300 rounded-3xl focus:outline-none focus:border-blue-500 max-h-40"></textarea>
@@ -104,6 +105,50 @@ const $ = (id) => document.getElementById(id);
 const messagesEl = $('messages'), input = $('input'), sendBtn = $('send'), scroller = $('scroller');
 let history = [];
 let busy = false;
+
+// ---- Bot gate (Cloudflare Turnstile). Off until the server has its keys. ----
+let passPromise = null;
+function loadTurnstile() {
+    return new Promise((resolve, reject) => {
+        if (window.turnstile) return resolve(window.turnstile);
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async = true;
+        s.onload = () => resolve(window.turnstile);
+        s.onerror = () => reject(new Error('Could not load the human check'));
+        document.head.appendChild(s);
+    });
+}
+async function getPass(force = false) {
+    const info = await fetch('/api/verify').then(r => r.json()).catch(() => ({ enabled: false }));
+    if (!info.enabled || (info.passed && !force)) return;
+    const ts = await loadTurnstile();
+    const box = $('gate');
+    box.innerHTML = '';
+    const token = await new Promise((resolve, reject) => {
+        ts.render(box, {
+            sitekey: info.siteKey,
+            appearance: 'interaction-only',  // most people never see a puzzle
+            language: getState().lang || 'auto',
+            callback: resolve,
+            'error-callback': () => reject(new Error('Human check failed')),
+        });
+    });
+    const res = await fetch('/api/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token }),
+    });
+    box.innerHTML = '';
+    if (!res.ok) throw new Error('Human check failed');
+}
+function ensurePass(force = false) {
+    if (force || !passPromise) {
+        passPromise = getPass(force);
+        passPromise.catch(() => { passPromise = null; });
+    }
+    return passPromise;
+}
 
 function load() {
     try { history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { history = []; }
@@ -173,11 +218,17 @@ async function send(text) {
         // The greeting is shown in the UI; send it as context so Claude knows what it "said".
         const payload = [{ role: 'user', content: '(The user opened the chat.)' },
                          { role: 'assistant', content: t('chat.greeting') }, ...history];
-        const res = await fetch('/api/chat', {
+        const post = () => fetch('/api/chat', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ messages: payload, lang }),
         });
+        await ensurePass();
+        let res = await post();
+        if (res.status === 401) {       // pass expired: check again once, then retry
+            await ensurePass(true);
+            res = await post();
+        }
         if (!res.ok || !res.body) throw new Error(await res.text());
         const reader = res.body.getReader();
         const dec = new TextDecoder();
@@ -229,7 +280,7 @@ document.addEventListener('i18n:change', render);
 
 load();
 render();
-initI18n({ groups: ['chat'] }).then(() => input.focus());
+initI18n({ groups: ['chat'] }).then(() => { input.focus(); ensurePass(); });
 </script>
 </body>
 </html>

@@ -36,8 +36,21 @@ The whole site works in 120 languages, and right-to-left languages such as Arabi
 - If a message mentions suicide or self-harm, a crisis banner appears with 988 (US) and findahelpline.com, and Lumi responds with care. A "Need help now?" button is always visible.
 - Conversations are kept only in the person's own browser (localStorage). Nothing is stored on the server.
 
+## Bot protection
+
+The chat is protected by Cloudflare Turnstile. A visitor passes a quick human check once, and most people never see a puzzle. They then get a signed, HttpOnly pass cookie that lasts 12 hours. `/api/chat` refuses any request without a valid pass, so scripts can't spend your Anthropic credits.
+
+To turn it on:
+
+1. Go to Cloudflare dashboard → **Turnstile** → **Add widget**. Add your domains (for example `lonelyme-git-main-county-count.vercel.app` and your own domain) and choose **Managed** mode.
+2. In Vercel, add the environment variables `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, then redeploy.
+
+Until both keys are set, the gate stays off and the chat works without it.
+
+Code: `lib/gate.js` (signing and checks) and `api/verify.js` (the human check endpoint).
+
 ## Before a public launch
 
-- Add rate limiting (for example, Vercel Firewall or Upstash) so the API key can't be abused.
+- Add a rate limit to `/api/chat` in Vercel Firewall (for example, 30 requests per minute per IP). The bot gate blocks scripts, and the rate limit caps any one person.
 - Set a monthly spend limit in the Anthropic Console.
 - Write a privacy policy that explains messages are processed by Anthropic.
