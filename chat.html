@@ -14,6 +14,9 @@
         .typing span:nth-child(3) { animation-delay: .4s; }
         @keyframes blink { 0%,80%,100% { opacity:.3; transform: translateY(0);} 40% { opacity:1; transform: translateY(-3px);} }
         [dir="rtl"] .fa-paper-plane { transform: scaleX(-1); }
+        #mic.listening { background:#dc2626; border-color:#dc2626; color:#fff; animation: pulse-ring 1.4s infinite; }
+        #mic.speaking { background:#2563eb; color:#fff; }
+        @keyframes pulse-ring { 0% { box-shadow:0 0 0 0 rgba(220,38,38,.45);} 70% { box-shadow:0 0 0 14px rgba(220,38,38,0);} 100% { box-shadow:0 0 0 0 rgba(220,38,38,0);} }
     </style>
     <script>setTimeout(function () { document.documentElement.classList.remove('i18n-loading'); }, 2500);</script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -101,7 +104,12 @@
     <!-- Composer -->
     <footer class="bg-white border-t" style="padding-bottom: env(safe-area-inset-bottom);">
         <div id="gate" class="flex justify-center empty:hidden pt-3"></div>
+        <p id="voice-status" class="hidden max-w-3xl mx-auto px-4 pt-2 text-sm text-center text-blue-700" role="status" aria-live="polite"></p>
         <form id="composer" class="max-w-3xl mx-auto px-4 py-3 flex items-end gap-2">
+            <button id="mic" type="button" class="hidden w-12 h-12 shrink-0 bg-white border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full flex items-center justify-center transition"
+                    data-i18n-aria-label="chat.mic" data-i18n-title="chat.mic" aria-label="Tap and speak" title="Tap and speak">
+                <i class="fas fa-microphone text-lg"></i>
+            </button>
             <textarea id="input" rows="1" maxlength="4000" dir="auto" placeholder="Say anything… Lumi is listening" data-i18n-placeholder="chat.placeholder"
                 class="flex-1 resize-none px-4 py-3 border border-gray-300 rounded-3xl focus:outline-none focus:border-blue-500 max-h-40"></textarea>
             <button id="send" type="submit" class="w-12 h-12 shrink-0 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-full flex items-center justify-center" data-i18n-aria-label="chat.send" aria-label="Send">
@@ -115,6 +123,7 @@
 
 <script type="module">
 import { initI18n, t, getState, countryReady } from './i18n/i18n.js';
+import { COUNTRY_LANGS } from './i18n/locales.js';
 
 const STORAGE_KEY = 'lonelyme-chat-v1';
 const CRISIS_MARK = '[[CRISIS]]';
@@ -251,7 +260,7 @@ async function showCrisis() {
     $('crisis-us').classList.toggle('hidden', !(country === 'US' || !country));
 }
 
-async function send(text) {
+async function send(text, { spoken = false } = {}) {
     text = text.trim();
     if (!text || busy) return;
     busy = true; sendBtn.disabled = true;
@@ -305,6 +314,7 @@ async function send(text) {
         out.textContent = reply;
         history.push({ role: 'assistant', content: reply });
         save();
+        if (spoken) speak(reply);
     } catch (err) {
         console.error(err);
         out.textContent = t('chat.error');
@@ -315,6 +325,107 @@ async function send(text) {
     } finally {
         busy = false; sendBtn.disabled = false; input.focus();
     }
+}
+
+// ---- Voice: tap and speak (browser speech recognition + speech synthesis) ----
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const synth = window.speechSynthesis;
+const micBtn = $('mic');
+let recog = null, listening = false, heard = '', cancelled = false;
+
+// Speech engines want a region, e.g. ur-PK. Prefer the visitor's own browser region.
+const REGION = { en:'en-US', es:'es-ES', fr:'fr-FR', de:'de-DE', it:'it-IT', 'pt-BR':'pt-BR', 'pt-PT':'pt-PT', ur:'ur-PK', hi:'hi-IN',
+    bn:'bn-BD', ar:'ar-SA', fa:'fa-IR', tr:'tr-TR', ru:'ru-RU', uk:'uk-UA', pl:'pl-PL', nl:'nl-NL', sv:'sv-SE', 'zh-Hans':'zh-CN',
+    'zh-Hant':'zh-TW', ja:'ja-JP', ko:'ko-KR', vi:'vi-VN', th:'th-TH', id:'id-ID', ms:'ms-MY', fil:'fil-PH', sw:'sw-KE', ta:'ta-IN',
+    te:'te-IN', mr:'mr-IN', gu:'gu-IN', kn:'kn-IN', ml:'ml-IN', pa:'pa-IN', ne:'ne-NP', si:'si-LK', he:'he-IL', el:'el-GR',
+    ro:'ro-RO', hu:'hu-HU', cs:'cs-CZ', am:'am-ET', zu:'zu-ZA', af:'af-ZA' };
+function speechLang() {
+    const lang = getState().lang || 'en';
+    const base = lang.split('-')[0];
+    const { country } = getState();
+    if (country && !lang.includes('-') && COUNTRY_LANGS[country]?.includes(lang)) return `${lang}-${country}`;  // e.g. es-MX
+    const own = (navigator.languages || []).find(l => l.toLowerCase().startsWith(base + '-') && !lang.startsWith('zh') && !lang.startsWith('pt'));
+    return own || REGION[lang] || lang;
+}
+
+function voiceStatus(key) {
+    const el = $('voice-status');
+    el.textContent = key ? tn(key) : '';
+    el.classList.toggle('hidden', !key);
+}
+
+function stopSpeaking() {
+    if (synth) synth.cancel();
+    micBtn.classList.remove('speaking');
+    micBtn.querySelector('i').className = 'fas fa-microphone text-lg';
+}
+
+function pickVoice(langTag) {
+    const voices = synth.getVoices();
+    const tag = langTag.toLowerCase(), base = tag.split('-')[0];
+    return voices.find(v => v.lang.toLowerCase().replace('_', '-') === tag)
+        || voices.find(v => v.lang.toLowerCase().startsWith(base));
+}
+
+async function speak(text) {
+    if (!synth) return;
+    if (!synth.getVoices().length) {
+        await new Promise(r => { synth.addEventListener('voiceschanged', r, { once: true }); setTimeout(r, 1000); });
+    }
+    const tag = speechLang();
+    const voice = pickVoice(tag);
+    if (!voice) { voiceStatus('chat.noVoice'); return; }  // don't read Urdu with an English voice
+    stopSpeaking();
+    const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, ''));
+    u.voice = voice; u.lang = voice.lang; u.rate = 0.95;
+    u.onstart = () => { micBtn.classList.add('speaking'); micBtn.querySelector('i').className = 'fas fa-stop text-lg'; };
+    u.onend = u.onerror = () => stopSpeaking();
+    synth.speak(u);
+}
+
+function startListening() {
+    heard = ''; cancelled = false;
+    recog = new Recognition();
+    recog.lang = speechLang();
+    recog.interimResults = true;
+    recog.continuous = false;
+    recog.onresult = (e) => {
+        heard = Array.from(e.results).map(r => r[0].transcript).join(' ');
+        input.value = heard; autosize();
+    };
+    recog.onerror = (e) => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') voiceStatus('chat.micDenied');
+        else if (e.error === 'language-not-supported') voiceStatus('chat.micLang');
+        cancelled = cancelled || e.error !== 'no-speech';
+    };
+    recog.onend = () => {
+        listening = false;
+        micBtn.classList.remove('listening');
+        if ($('voice-status').textContent === tn('chat.listening')) voiceStatus(null);
+        const text = heard.trim();
+        if (text && !cancelled) { input.value = ''; autosize(); send(text, { spoken: true }); }
+    };
+    try {
+        recog.start();
+        listening = true;
+        micBtn.classList.add('listening');
+        voiceStatus('chat.listening');
+    } catch (err) {
+        console.warn(err);
+    }
+}
+
+if (Recognition) {
+    micBtn.classList.remove('hidden');
+    micBtn.addEventListener('click', () => {
+        if (micBtn.classList.contains('speaking')) { stopSpeaking(); return; }
+        if (listening) { recog.stop(); return; }          // tap again = done talking, send now
+        if (busy) return;
+        // iPhone only lets a page talk after a tap: unlock speech now, inside the tap.
+        try { if (synth) { synth.cancel(); synth.speak(new SpeechSynthesisUtterance('')); } } catch {}
+        voiceStatus(null);
+        startListening();
+    });
 }
 
 // Events
@@ -343,6 +454,7 @@ $('rename-form').addEventListener('submit', (e) => {
 });
 $('crisis-close').addEventListener('click', () => $('crisis').classList.add('hidden'));
 $('clear-btn').addEventListener('click', () => {
+    stopSpeaking();
     if (busy) return;
     history = []; save(); render(); input.focus();
 });

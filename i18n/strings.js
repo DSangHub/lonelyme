@@ -1,7 +1,7 @@
 // English source text for the whole site, split into groups that are translated separately
 // (smaller groups translate faster). Bump VERSION whenever you change any string so cached
 // translations are refreshed.
-export const VERSION = '3';
+export const VERSION = '4';
 
 export const STRINGS = {
   home: {
@@ -88,6 +88,11 @@ export const STRINGS = {
     'chat.renameReset': 'Go back to Lumi',
     'chat.cancel': 'Cancel',
     'chat.save': 'Save',
+    'chat.mic': 'Tap and speak',
+    'chat.listening': 'Listening… tap the red button when you’re done',
+    'chat.micDenied': 'The microphone is blocked. Allow it in your browser settings to talk with Lumi.',
+    'chat.micLang': 'Voice typing isn’t available for this language in your browser. You can still type.',
+    'chat.noVoice': 'Your device has no voice for this language, so Lumi’s replies will appear as text.',
     'chat.error': "Sorry, I couldn't connect just now. Please try sending that again in a moment.",
   },
 };
